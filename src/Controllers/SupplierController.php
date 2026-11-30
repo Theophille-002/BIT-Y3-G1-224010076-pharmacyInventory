@@ -1,0 +1,9 @@
+<?php
+namespace App\Controllers;
+use App\Models\Supplier; use App\Support\Auth;
+class SupplierController {
+    public function index(): void { \render('suppliers/index',['title'=>'Suppliers','suppliers'=>(new Supplier())->all()]); }
+    public function form(): void { Auth::requireAdmin(); $id=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT); $supplier=$id?(new Supplier())->find($id):null; if ($id && !$supplier) { \flash('error','Supplier not found.'); \redirect('index.php?route=suppliers'); } \render('suppliers/form',['title'=>$id?'Edit supplier':'Add supplier','supplier'=>$supplier,'csrf'=>\App\Support\Csrf::token()]); }
+    public function save(): void { Auth::requireAdmin(); \post_only(); \verify_post_csrf(); $id=filter_input(INPUT_POST,'id',FILTER_VALIDATE_INT)?:null; $d=['name'=>trim($_POST['name']??''),'contact'=>trim($_POST['contact_person']??''),'phone'=>trim($_POST['phone']??''),'email'=>trim($_POST['email']??'')]; $errors=[]; if ($d['name']==='') $errors[]='Supplier name is required.'; if ($d['email']!==''&&!filter_var($d['email'],FILTER_VALIDATE_EMAIL)) $errors[]='Enter a valid supplier email.'; if ($errors) { \flash('error',implode(' ',$errors)); \redirect('index.php?route=supplier-form'.($id?'&id='.$id:'')); } (new Supplier())->save($d,$id); \flash('success',$id?'Supplier updated.':'Supplier added.'); \redirect('index.php?route=suppliers'); }
+    public function delete(): void { Auth::requireAdmin(); \post_only(); \verify_post_csrf(); $id=filter_input(INPUT_POST,'id',FILTER_VALIDATE_INT); try { $ok=$id?(new Supplier())->delete($id):false; \flash($ok?'success':'error',$ok?'Supplier deleted.':'Supplier cannot be deleted or was not found.'); } catch (\PDOException $e) { \flash('error','Supplier is linked to medicines. Reassign those medicines before deleting.'); } \redirect('index.php?route=suppliers'); }
+}

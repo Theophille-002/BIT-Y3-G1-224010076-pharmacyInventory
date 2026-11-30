@@ -1,0 +1,1 @@
+<section class="auth-card"><h1>Something went wrong</h1><p>We could not complete the request. Please try again. The technical details have been recorded in the server error log.</p><a class="btn primary" href="index.php">Return to dashboard</a></section>
